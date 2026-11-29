@@ -4,11 +4,24 @@ All frames are synthetic — they are NOT real MLX90640 sensor data. The
 generator is deterministic when seeded and exists only to provide
 controlled inputs for testing the detection algorithm and producing
 demo images. See README, Limitations.
+
+Stage 5, sub-step 1: body and cold regions are now placed as
+spatially coherent rectangular blocks rather than as scattered
+individual pixels. This matches (a) the compact test frames in
+scripts/run_tests.py, and (b) what a real MLX90640 would observe — a
+person's thermal signature is a contiguous warm region, not a uniform
+scatter of hot pixels.
+
+The previous scattered-pixel generator had a real consequence: the
+3x3 median filter (Stage 4, sub-step 2) removes isolated noise
+pixels, so filtered detection on the generated data was operating on
+a scene with no coherent features. Coherent placement closes that
+inconsistency.
 """
 
 import numpy as np
 
-from .configuration import FRAME_SIZE
+from .configuration import FRAME_SIZE, FRAME_WIDTH, FRAME_HEIGHT
 
 __all__ = [
     "generate_clear",
@@ -35,30 +48,71 @@ def seed_rng(seed=DEFAULT_SEED):
     np.random.seed(seed)
 
 
+def _place_compact_region(frame, pixel_count, center_temp, std):
+    """Place a compact rectangular region of pixels in the frame.
+
+    The rectangle is sized to be as square as possible while covering
+    at least pixel_count cells, and is placed at a uniformly random
+    valid position within the (FRAME_HEIGHT, FRAME_WIDTH) grid. Cells
+    within the rectangle are set to samples from N(center_temp, std).
+
+    Args:
+        frame: 1-D numpy array of length FRAME_SIZE (modified in place)
+        pixel_count: target number of pixels in the region (>= 1)
+        center_temp: mean temperature of the region (Celsius)
+        std: standard deviation of the region (Celsius)
+
+    Returns:
+        The modified frame (same object as input).
+    """
+    if pixel_count <= 0:
+        return frame
+
+    h = max(1, int(np.ceil(np.sqrt(pixel_count))))
+    h = min(h, FRAME_HEIGHT)
+    w = max(1, int(np.ceil(pixel_count / h)))
+    w = min(w, FRAME_WIDTH)
+    # If clamping reduced the area below pixel_count, expand:
+    while h * w < pixel_count:
+        if w < FRAME_WIDTH:
+            w += 1
+        elif h < FRAME_HEIGHT:
+            h += 1
+        else:
+            break  # cannot fit (should not occur for our sizes)
+
+    top = np.random.randint(0, FRAME_HEIGHT - h + 1)
+    left = np.random.randint(0, FRAME_WIDTH - w + 1)
+
+    grid = frame.reshape(FRAME_HEIGHT, FRAME_WIDTH)
+    grid[top:top + h, left:left + w] = np.random.normal(
+        center_temp, std, (h, w)
+    )
+    return frame
+
+
 def generate_clear():
-    """Synthetic empty scene: all pixels near ambient (~22 °C)."""
+    """Synthetic empty scene: all pixels near ambient (~22 C)."""
     return np.random.normal(AMBIENT_MEAN, AMBIENT_STD, FRAME_SIZE)
 
 
 def generate_person():
-    """Synthetic scene: ambient background plus a warm 'body' region."""
+    """Synthetic scene: ambient background plus a compact warm 'body' region."""
     frame = np.random.normal(AMBIENT_MEAN, AMBIENT_STD, FRAME_SIZE)
     body_size = np.random.randint(*BODY_PIXELS_RANGE)
-    for i in np.random.choice(FRAME_SIZE, body_size, replace=False):
-        frame[i] = np.random.normal(BODY_MEAN, BODY_STD)
-    return frame
+    return _place_compact_region(frame, body_size, BODY_MEAN, BODY_STD)
 
 
 def generate_anomaly():
-    """Synthetic scene: a person-like frame plus a distinct cold region.
+    """Synthetic scene: person-like frame plus a compact cold region.
 
-    This is the scenario the detector labels THERMAL ANOMALY. The
-    'anomaly' is a cold patch superimposed on a person-like frame. It
-    does not correspond to any specific object and is not a weapon or
-    threat indicator. See README, Detection methodology.
+    Stage 5: both the body and cold regions are compact rectangles
+    rather than scattered pixels. The cold region is placed at an
+    independent random position, so it may overlap the body region
+    (cold object inside a person's thermal footprint — realistic for
+    'cold spoon on chest') or be adjacent (cold object at side). Both
+    are valid scene configurations the classifier must handle.
     """
     frame = generate_person()
     cold_size = np.random.randint(*COLD_PIXELS_RANGE)
-    for i in np.random.choice(FRAME_SIZE, cold_size, replace=False):
-        frame[i] = np.random.normal(COLD_MEAN, COLD_STD)
-    return frame
+    return _place_compact_region(frame, cold_size, COLD_MEAN, COLD_STD)
