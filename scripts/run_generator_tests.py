@@ -1,4 +1,10 @@
-"""Tests for spatial coherence of the data generator (Stage 5, sub-step 1).
+"""Tests for the data generator (Stage 5, sub-steps 1 and 2).
+
+Sub-step 1 (2d43907): compact regions instead of scattered pixels.
+Sub-step 2: parameterised ambient temperature. Body stays at absolute
+33 C; cold region tracks ambient at (ambient - 2) C.
+
+Tests 1-12: coherence. Tests 13-20: parameterised ambient.
 
 The generator should produce compact contiguous regions for body and
 cold areas, not scattered individual pixels. Coherence is verified by
@@ -17,6 +23,7 @@ from thermoshield import (
     generate_clear,
     generate_person,
     generate_anomaly,
+    DetectionConfig,
     BODY_TEMP_MIN,
     COLD_SPOT_MIN,
     COLD_SPOT_MAX,
@@ -200,8 +207,95 @@ results.append(("11. classify(generate_person) != CLEAR (20 seeds)",
 results.append(("12. classify(generate_anomaly) != CLEAR (20 seeds)",
                 _classifications_all(generate_anomaly, True)))
 
+# 13-20. Parameterised ambient temperature (Stage 5, sub-step 2).
+
+# 13. Default ambient is 22.0 (no behavioral change from previous version).
+seed_rng(42); frame_default = generate_clear()
+seed_rng(42); frame_explicit = generate_clear(ambient=22.0)
+results.append((
+    "13. default ambient is 22.0",
+    "PASS" if np.array_equal(frame_default, frame_explicit) else "FAIL",
+))
+
+# 14. Body pixels stay at absolute 33 C when ambient=18 C.
+seed_rng(1)
+body_18 = generate_person(ambient=18.0)
+px_18 = body_18[body_18 >= 31.0]
+mean_body_18 = float(px_18.mean()) if len(px_18) > 0 else 0.0
+results.append((
+    "14. body at 33 C when ambient=18 C",
+    "PASS" if 31.0 <= mean_body_18 <= 35.0 else f"FAIL (mean={mean_body_18:.2f})",
+))
+
+# 15. Body pixels stay at absolute 33 C when ambient=28 C.
+seed_rng(1)
+body_28 = generate_person(ambient=28.0)
+px_28 = body_28[body_28 >= 31.0]
+mean_body_28 = float(px_28.mean()) if len(px_28) > 0 else 0.0
+results.append((
+    "15. body at 33 C when ambient=28 C",
+    "PASS" if 31.0 <= mean_body_28 <= 35.0 else f"FAIL (mean={mean_body_28:.2f})",
+))
+
+# 16. Anomaly cold region at ~16 C when ambient=18 C (delta of 2).
+seed_rng(1)
+anom_18 = generate_anomaly(ambient=18.0)
+# At ambient 18 C, background is 18+-0.5, so pixels below 16 are almost
+# certainly from the cold region (placed at 16+-0.8). Count them.
+cold_count_18 = int(np.sum(anom_18 < 16.0))
+results.append((
+    "16. anomaly has cold pixels < 16 C when ambient=18 C",
+    "PASS" if cold_count_18 >= 3 else f"FAIL (count={cold_count_18})",
+))
+
+# 17. At 26 C ambient: cold at 24 C is outside baseline's [15,21] band
+#     but inside bg-aware delta range. Baseline=PERSON, bg=ANOMALY.
+seed_rng(1)
+anom_26 = generate_anomaly(ambient=26.0)
+label_bl = classify_frame(anom_26)
+label_bg = classify_frame(anom_26, config=DetectionConfig(background_aware=True))
+results.append((
+    "17. at 26 C: baseline=PERSON, bg-aware=ANOMALY",
+    "PASS" if label_bl == "PERSON" and label_bg == "THERMAL ANOMALY"
+    else f"FAIL (baseline={label_bl}, bg={label_bg})",
+))
+
+# 18. At 18 C ambient: both classifiers agree on THERMAL ANOMALY.
+seed_rng(1)
+anom_18b = generate_anomaly(ambient=18.0)
+label_bl = classify_frame(anom_18b)
+label_bg = classify_frame(anom_18b, config=DetectionConfig(background_aware=True))
+results.append((
+    "18. at 18 C: both classifiers = ANOMALY",
+    "PASS" if label_bl == "THERMAL ANOMALY" and label_bg == "THERMAL ANOMALY"
+    else f"FAIL (baseline={label_bl}, bg={label_bg})",
+))
+
+# 19. At 22 C default: baseline still detects anomaly (no regression).
+seed_rng(1)
+anom_22 = generate_anomaly()
+results.append((
+    "19. at 22 C: baseline = ANOMALY",
+    "PASS" if classify_frame(anom_22) == "THERMAL ANOMALY" else "FAIL",
+))
+
+# 20. At 18 C ambient on a noise-free person frame: baseline misfires;
+#     bg-aware = PERSON. With realistic noise (sigma=0.5), ~2% of the
+#     background falls below 17 C, which exceeds MIN_COLD_PIXELS=8, so
+#     bg-aware can also misfire — this is the threshold-vs-noise
+#     sensitivity flagged in commit 2d43907 for Stage 6 evaluation.
+person_18_clean = np.full(FRAME_SIZE, 18.0)
+person_18_clean[:100] = 33.0
+label_bl = classify_frame(person_18_clean)
+label_bg = classify_frame(person_18_clean, config=DetectionConfig(background_aware=True))
+results.append((
+    "20. at 18 C, noise-free person: bg-aware = PERSON",
+    "PASS" if label_bl == "THERMAL ANOMALY" and label_bg == "PERSON"
+    else f"FAIL (baseline={label_bl}, bg={label_bg})",
+))
+
 print("=" * 72)
-print("THERMOSHIELD - GENERATOR COHERENCE TESTS (Stage 5, sub-step 1)")
+print("THERMOSHIELD - GENERATOR TESTS (Stage 5, sub-steps 1+2)")
 print("=" * 72)
 passed = 0
 for name, status in results:
