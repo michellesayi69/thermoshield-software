@@ -17,6 +17,13 @@ The previous scattered-pixel generator had a real consequence: the
 pixels, so filtered detection on the generated data was operating on
 a scene with no coherent features. Coherent placement closes that
 inconsistency.
+
+Stage 5, sub-step 2: all three public generate functions accept an
+ambient temperature parameter (default 22.0 C). Body regions remain
+at an absolute 33 C (human skin temperature is thermoregulated);
+cold regions are placed at (ambient - COLD_DELTA), modelling an
+object cooler than its surroundings rather than an object at a fixed
+absolute cold temperature. The default call signature is unchanged.
 """
 
 import numpy as np
@@ -36,7 +43,7 @@ AMBIENT_MEAN = 22.0
 AMBIENT_STD = 0.5
 BODY_MEAN = 33.0
 BODY_STD = 0.8
-COLD_MEAN = 20.0
+COLD_DELTA = 2.0  # cold region is placed at (ambient - COLD_DELTA) C
 COLD_STD = 0.8
 
 BODY_PIXELS_RANGE = (80, 120)
@@ -91,28 +98,36 @@ def _place_compact_region(frame, pixel_count, center_temp, std):
     return frame
 
 
-def generate_clear():
-    """Synthetic empty scene: all pixels near ambient (~22 C)."""
-    return np.random.normal(AMBIENT_MEAN, AMBIENT_STD, FRAME_SIZE)
+def generate_clear(ambient=AMBIENT_MEAN):
+    """Synthetic empty scene: all pixels near ambient (default 22 C)."""
+    return np.random.normal(ambient, AMBIENT_STD, FRAME_SIZE)
 
 
-def generate_person():
-    """Synthetic scene: ambient background plus a compact warm 'body' region."""
-    frame = np.random.normal(AMBIENT_MEAN, AMBIENT_STD, FRAME_SIZE)
+def generate_person(ambient=AMBIENT_MEAN):
+    """Synthetic scene: ambient background plus a compact warm 'body' region.
+
+    Body pixels are placed at BODY_MEAN (33 C) regardless of ambient,
+    since human skin temperature is thermoregulated and does not
+    track room temperature.
+    """
+    frame = generate_clear(ambient=ambient)
     body_size = np.random.randint(*BODY_PIXELS_RANGE)
     return _place_compact_region(frame, body_size, BODY_MEAN, BODY_STD)
 
 
-def generate_anomaly():
+def generate_anomaly(ambient=AMBIENT_MEAN):
     """Synthetic scene: person-like frame plus a compact cold region.
 
-    Stage 5: both the body and cold regions are compact rectangles
-    rather than scattered pixels. The cold region is placed at an
+    The cold region is placed at (ambient - COLD_DELTA) C, modelling
+    an object cooler than its surroundings. It is placed at an
     independent random position, so it may overlap the body region
-    (cold object inside a person's thermal footprint — realistic for
-    'cold spoon on chest') or be adjacent (cold object at side). Both
-    are valid scene configurations the classifier must handle.
+    (cold object inside a person's thermal footprint) or be adjacent
+    (cold object at side). Both are valid scene configurations the
+    classifier must handle.
+
+    At the default ambient of 22 C, the cold region is at ~20 C —
+    identical to the previous absolute-temperature behaviour.
     """
-    frame = generate_person()
+    frame = generate_person(ambient=ambient)
     cold_size = np.random.randint(*COLD_PIXELS_RANGE)
-    return _place_compact_region(frame, cold_size, COLD_MEAN, COLD_STD)
+    return _place_compact_region(frame, cold_size, ambient - COLD_DELTA, COLD_STD)
