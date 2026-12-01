@@ -242,14 +242,18 @@ have since been implemented, tested, and pushed:
    the `median_filter` and `background_aware` branches, so callers
    get the validation error rather than a lower-level downstream
    error. `scripts/run_validation_tests.py` covers 15 cases.
+6. **Evaluation harness** — `scripts/run_evaluation.py` runs 4 classifier
+   configurations across 300 labelled synthetic frames (5 ambients x 3
+   scenes x 20 replicates) and reports precision, recall, F1 and per-frame
+   time. Best configuration (filter + background-aware) reaches 0.990
+   macro F1 with 3 explainable errors. Full results and honest
+   interpretation in `docs/testing_and_evaluation.md`.
 
 ## Still planned
 
-1. **Evaluation harness** — precision, recall, F1 and processing time
-   over controlled synthetic datasets with known ground-truth labels.
-2. **Documentation** — `docs/architecture.md`,
-   `docs/detection_methodology.md`, `docs/testing_and_evaluation.md`,
-   `docs/limitations.md`.
+1. **Additional documentation** — `docs/architecture.md`,
+   `docs/detection_methodology.md`, and `docs/limitations.md`.
+   `docs/testing_and_evaluation.md` already exists (Stage 6).
 
 ## Design decisions and deferred features
 
