@@ -251,9 +251,14 @@ have since been implemented, tested, and pushed:
 
 ## Still planned
 
-1. **Additional documentation** — `docs/architecture.md`,
-   `docs/detection_methodology.md`, and `docs/limitations.md`.
-   `docs/testing_and_evaluation.md` already exists (Stage 6).
+Nothing is currently planned. The documentation set is complete:
+- `docs/architecture.md` — module structure and data flow
+- `docs/detection_methodology.md` — the algorithm in detail
+- `docs/testing_and_evaluation.md` — test suite and evaluation results
+- `docs/limitations.md` — consolidated limitations
+
+Further work would be new scope (real MLX90640 recordings, vectorised
+median filter, adaptive threshold calibration).
 
 ## Design decisions and deferred features
 
