@@ -126,8 +126,11 @@ From the repository root:
 # Generate 180 synthetic thermal frames into data/
 python3 scripts/generate_data.py
 
-# Run the eight deterministic tests
+# Run the eight baseline detection tests
 python3 scripts/run_tests.py
+
+# Run the 300-frame synthetic evaluation across four configurations
+python3 scripts/run_evaluation.py
 
 # Produce the demo heatmaps (writes PNGs to results/)
 python3 scripts/demo_display.py
@@ -172,7 +175,8 @@ data, so the results are fully deterministic.
 
 The three demo PNGs (`demo_clear_room.png`, `demo_person.png`,
 `demo_thermal_anomaly.png`) are generated on demand by
-`demo_display.py` into `results/` and are gitignored, not committed.
+`demo_display.py` into `results/` and are gitignored, not committed. The
+displayed score is heuristic and is not a calibrated probability.
 
 ---
 
