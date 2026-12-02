@@ -41,7 +41,7 @@ or running the evaluation harness.
         visualization.py      save_heatmap
 
     scripts/
-        generate_data.py         Batch generation of training frames
+        generate_data.py         Batch generation of synthetic thermal frames
         demo_display.py          Interactive demo (heatmap + result banner)
         run_tests.py             Baseline detection tests (8)
         run_config_tests.py      DetectionConfig tests (7)
