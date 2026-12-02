@@ -182,7 +182,7 @@ versions; it does not validate real thermal-camera performance.
 
 The three demo PNGs (`demo_clear_room.png`, `demo_person.png`,
 `demo_thermal_anomaly.png`) are generated on demand by
-`demo_display.py` into `results/` and are gitignored, not committed. The
+`scripts/demo_display.py` into `results/` and are gitignored, not committed. The
 displayed score is heuristic and is not a calibrated probability.
 
 ---
@@ -319,6 +319,11 @@ a real signal-to-noise argument.
 │   └── demovideo.mp4
 ├── results/          (generated demo outputs — gitignored)
 ├── data/             (synthetic frames — gitignored, regenerated on demand)
+├── docs/
+│   ├── architecture.md
+│   ├── detection_methodology.md
+│   ├── testing_and_evaluation.md
+│   └── limitations.md
 ├── src/
 │   └── thermoshield/
 │       ├── __init__.py
@@ -340,6 +345,9 @@ a real signal-to-noise argument.
 │   └── demo_display.py
 ├── setup.py
 ├── requirements.txt
+├── .github/
+│   └── workflows/
+│       └── python-tests.yml
 ├── .gitignore
 ├── LICENSE
 └── README.md
