@@ -42,8 +42,9 @@ data, not deployed to hardware.
 ## Machine learning
 
 **No trained model.** The classifier is a rule-based system with five
-thresholds. There is no neural network, no trained classifier, no
-dataset, no accuracy figure based on real data. Claims in the original
+thresholds. There is no neural network or trained classifier, and no real-world
+dataset or accuracy figure based on real sensor data. The repository
+does include synthetic frames for controlled testing and evaluation. Claims in the original
 README (removed in commit 723cc2b) about "AI-powered" or "trained AI
 classifier" were aspirational and inaccurate. The current README does
 not contain such claims.
