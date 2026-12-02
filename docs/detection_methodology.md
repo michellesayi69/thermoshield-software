@@ -105,7 +105,8 @@ That is the failure mode background-aware detection is designed to fix.
 ## The confidence formula (and its quirks)
 
 classify_frame_with_confidence returns (label, confidence) where
-confidence is a 0-100 integer. The formula:
+confidence is a 0-100 heuristic score, not a calibrated probability.
+The formula:
 
     THERMAL ANOMALY:  min(100, 70 + (cold_pixels - MIN_COLD_PIXELS) * 2)
     PERSON:           min(100, 70 + (body_pixels - MIN_BODY_PIXELS))
