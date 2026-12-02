@@ -143,20 +143,19 @@ to have run first, because it constructs its test frames in memory.
 
 ## How to run the tests
 
+Run all six suites (66 tests total) from the repository root:
+
 ```bash
-cd scripts
-python3 run_tests.py              # baseline detection tests (8 tests)
-python3 run_config_tests.py       # DetectionConfig tests (7 tests)
-python3 run_filtering_tests.py    # median filter tests (8 tests)
-python3 run_background_tests.py   # background-aware tests (8 tests)
+python3 scripts/run_tests.py               # baseline detection (8)
+python3 scripts/run_config_tests.py        # configuration (7)
+python3 scripts/run_filtering_tests.py     # median filtering (8)
+python3 scripts/run_background_tests.py    # background-aware detection (8)
+python3 scripts/run_validation_tests.py    # input validation (15)
+python3 scripts/run_generator_tests.py     # synthetic data generation (20)
 ```
 
-Expected output:
-
-```
-Passed: 8 / 8
-exit code: 0
-```
+Each script exits with a non-zero status if any test fails. The baseline
+runner was updated to follow the same rule so it can be trusted in CI.
 
 The test suite covers empty scenes, single-person scenes, cold objects
 inside a person region, multiple people, distant subjects, and the
@@ -165,6 +164,14 @@ Each test case uses an exactly constructed frame rather than random
 data, so the results are fully deterministic.
 
 ---
+
+## Automated verification
+
+GitHub Actions installs the package and runs all six test suites on
+Python 3.9, 3.11, and 3.12. All matrix jobs passed in
+[workflow run #2](https://github.com/michellesayi69/thermoshield-software/actions/runs/46914478331).
+This verifies deterministic software behavior across those Python
+versions; it does not validate real thermal-camera performance.
 
 ## Demonstration
 
@@ -327,6 +334,9 @@ a real signal-to-noise argument.
 │   ├── run_config_tests.py
 │   ├── run_filtering_tests.py
 │   ├── run_background_tests.py
+│   ├── run_validation_tests.py
+│   ├── run_generator_tests.py
+│   ├── run_evaluation.py
 │   └── demo_display.py
 ├── setup.py
 ├── requirements.txt
