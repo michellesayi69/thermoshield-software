@@ -111,7 +111,9 @@ Requirements: Python 3.9 or later (tested on Python 3.9.6, macOS).
 Dependencies: `numpy`, `matplotlib`.
 
 ```bash
-pip3 install numpy matplotlib
+python3 -m pip install -r requirements.txt
+# Optional: install the package in editable mode
+python3 -m pip install -e .
 ```
 
 ---
@@ -188,10 +190,10 @@ does **not** do is part of the engineering.
   is documented as motivation only. No firmware, no sensor driver, no
   display driver is in this repository.
 - **No machine learning.** The classifier is threshold-based. There
-  is no trained model, no dataset, and no accuracy figure based on
-  real data. The eight test cases establish that the *rule logic*
-  behaves as specified — they do not establish detection performance
-  on realistic thermal scenes.
+  is no trained model and no real-world dataset. The repository includes
+  synthetic frames for controlled tests and evaluation; the 66 tests
+  establish that the *rule logic* behaves as specified, not detection
+  performance on realistic thermal scenes.
 - **Low thermal resolution.** At 32 × 24, each pixel covers roughly
   1/768th of the frame. Small objects and thin structures are
   invisible at this resolution.
@@ -284,7 +286,7 @@ grounds:
 2. **API cost** — a moving-average classifier must carry state across
    frames. The current API (`classify_frame(frame, config) -> label`)
    is deliberately stateless: identical inputs always produce identical
-   outputs, which makes the 46-test suite reproducible without setup
+   outputs, which makes the 66-test suite reproducible without setup
    or mocking.
 3. **Mismatch to the synthetic data model** — the generator produces
    independent frames with no temporal sequence. There is no 'previous
@@ -333,14 +335,15 @@ a real signal-to-noise argument.
 
 ## Personal contribution
 
-Michelle Sayi — algorithm design, synthetic data generation, detection
-logic, test suite, documentation.
+Michelle Sayi — project problem framing, thermal-detection rule design,
+synthetic scenario design, test-case design, evaluation interpretation,
+and documentation. Coding and implementation assistance was used during
+software development.
 
-The original hardware concept (ESP32-S3 + MLX90640 + OLED smart glasses)
-was developed as a group coursework exercise at China Jiliang University.
-This repository contains the software simulation as designed and
-implemented by the author and is maintained as a portfolio piece for
-MSc Computer Science applications.
+The original wearable hardware concept (ESP32-S3 + MLX90640 + OLED
+smart glasses) was developed as a group coursework exercise at China
+Jiliang University. This repository is a software-only portfolio
+adaptation; it does not contain the physical hardware or firmware.
 
 ---
 
