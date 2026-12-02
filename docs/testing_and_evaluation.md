@@ -6,8 +6,9 @@ interpretation and limitations.
 
 ## Test suite inventory
 
-66 automated tests across six suites. All pass on the target
-environment (Python 3.9.6, macOS, numpy 2.0.2, matplotlib 3.9.4).
+66 automated tests across six suites. The original target environment was
+Python 3.9.6 on macOS (numpy 2.0.2, matplotlib 3.9.4). All six suites also
+pass in the automated Python 3.9, 3.11, and 3.12 CI matrix.
 
 | Suite | File | Tests | What it covers |
 |---|---|---|---|
@@ -27,6 +28,14 @@ Run all six in sequence:
     python3 run_background_tests.py
     python3 run_validation_tests.py
     python3 run_generator_tests.py
+
+## Continuous integration
+
+The package installation and all six automated test suites are run in
+GitHub Actions on Python 3.9, 3.11, and 3.12. All three matrix jobs
+passed in [workflow run #2](https://github.com/michellesayi69/thermoshield-software/actions/runs/46914478331).
+This is software regression evidence only; it does not validate real
+MLX90640 sensor performance.
 
 ## Evaluation methodology
 
