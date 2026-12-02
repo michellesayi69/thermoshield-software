@@ -44,7 +44,7 @@ def show_demo(frame, title):
     ax2.text(0.5, 0.6, result, fontsize=22, ha="center", va="center",
              fontweight="bold",
              bbox=dict(facecolor=color, alpha=0.4, pad=20, edgecolor="black"))
-    ax2.text(0.5, 0.3, f"Confidence: {confidence}%", fontsize=14,
+    ax2.text(0.5, 0.3, f"Heuristic score (not probability): {confidence}/100", fontsize=12,
              ha="center", va="center")
     ax2.set_title("Detection Result", fontsize=14)
     ax2.axis("off")
