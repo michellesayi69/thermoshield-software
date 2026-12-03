@@ -6,8 +6,9 @@ interpretation and limitations.
 
 ## Test suite inventory
 
-66 automated tests across six suites. All pass on the target
-environment (Python 3.9.6, macOS, numpy 2.0.2, matplotlib 3.9.4).
+66 automated tests across six suites. The original target environment was
+Python 3.9.6 on macOS (numpy 2.0.2, matplotlib 3.9.4). All six suites also
+pass in the automated Python 3.9, 3.11, and 3.12 CI matrix.
 
 | Suite | File | Tests | What it covers |
 |---|---|---|---|
@@ -27,6 +28,14 @@ Run all six in sequence:
     python3 run_background_tests.py
     python3 run_validation_tests.py
     python3 run_generator_tests.py
+
+## Continuous integration
+
+The package installation and all six automated test suites are run in
+GitHub Actions on Python 3.9, 3.11, and 3.12. All three matrix jobs
+passed in [workflow run #5](https://github.com/michellesayi69/thermoshield-software/actions/runs/47025844460).
+This is software regression evidence only; it does not validate real
+MLX90640 sensor performance.
 
 ## Evaluation methodology
 
@@ -155,16 +164,19 @@ false positives.
 
 The median filter is implemented as a nested Python loop over the
 768-pixel grid. At 31 ms per frame it is roughly 100x the cost of
-baseline. On a 2015 MacBook Air this is acceptable for a simulation.
-On the original target hardware (ESP32-S3 at 240 MHz) it would be
-considerably slower — likely hundreds of milliseconds per frame, not
-real-time.
+baseline. On the recorded 2015 MacBook Air environment this is acceptable
+for an offline simulation.
 
-This is the biggest honest limitation of the current pipeline. A
-vectorised median filter (numpy sliding_window_view, or a running
-median algorithm) would give an order-of-magnitude speedup for
-identical output. That is a straightforward future optimisation but
-is not done in this version.
+These Python timings must not be extrapolated to the ESP32-S3. This
+repository contains no embedded C++ implementation of the detector, and
+its runtime on the target microcontroller is therefore unknown. A port
+and direct board profiling would be required before making any
+real-time or power-efficiency claim.
+
+A vectorised median filter (for example, numpy sliding-window operations,
+or a running-median algorithm in an embedded implementation) could improve
+performance, but that optimisation has not been implemented or measured
+in this version.
 
 ## Limitations of this evaluation
 

@@ -67,3 +67,4 @@ for name, frame, expected in tests:
 print("=" * 78)
 print(f"Passed: {passed} / {len(tests)}")
 print("=" * 78)
+sys.exit(0 if passed == len(tests) else 1)

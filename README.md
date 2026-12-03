@@ -33,21 +33,24 @@ in `src/thermoshield/detection.py`.
 
 ---
 
-## Original hardware concept (background only — not implemented)
+## Original hardware project (context only — not included here)
 
-ThermoShield began as a concept for a wearable smart-glasses system
-that would use an MLX90640 thermal camera, an ESP32-S3 microcontroller
-and a small OLED display to surface thermal anomalies to the wearer.
+ThermoShield originated in a group coursework project to develop a
+wearable smart-glasses prototype using an MLX90640 thermal camera,
+an ESP32-S3 microcontroller and a small OLED display. That physical
+coursework prototype was developed and demonstrated separately.
 
-That concept motivated the software in this repository but **has not
-been built**. There is no ESP32 firmware in this repository, no code
-that communicates with a physical MLX90640 sensor, and no OLED driver.
-The current repository is a Python simulation only.
+This GitHub repository is a **software-only portfolio adaptation** of
+the thermal-detection work. It contains a Python simulation using
+synthetic 32 × 24 frames; it does not contain the original ESP32
+firmware, a driver for a physical MLX90640 sensor, or an OLED driver.
+The hardware prototype and this repository must therefore be assessed
+as separate deliverables.
 
-The hardware concept is documented here because it explains *why* the
-software was designed the way it was — low resolution, limited compute,
-fixed thresholds tuned to indoor ambient conditions — but it must not
-be read as a claim of implemented hardware.
+The coursework context explains *why* the simulation focuses on low
+resolution, limited compute and explainable thermal-pattern rules.
+It does not mean that the Python code in this repository runs on the
+physical glasses.
 
 ---
 
@@ -60,8 +63,8 @@ A reproducible Python simulation of the detection pipeline:
    scenario types (clear, person, thermal anomaly), generated
    deterministically using random seed 42.
 2. **Threshold-based detection** (`src/thermoshield/detection.py`) — two
-   functions: `detect_threat(frame)` returns a class label;
-   `detect_threat_with_confidence(frame)` also returns a confidence
+   functions: `classify_frame(frame)` returns a class label;
+   `classify_frame_with_confidence(frame)` also returns a confidence
    score. Five thresholds, no machine learning.
 3. **A deterministic test suite** (`scripts/run_tests.py`) — eight
    hand-constructed test frames covering the main scenarios, with
@@ -73,7 +76,10 @@ A reproducible Python simulation of the detection pipeline:
 
 ## Detection methodology
 
-The classifier assigns one of three labels to each frame:
+The classifier assigns one of three descriptive pattern labels to each frame.
+The `PERSON` label means only that a warm region meets the configured pixel
+count; it is not person recognition, identity detection, or proof that a
+person is present.
 
 | Label | Rule |
 |---|---|
@@ -111,7 +117,9 @@ Requirements: Python 3.9 or later (tested on Python 3.9.6, macOS).
 Dependencies: `numpy`, `matplotlib`.
 
 ```bash
-pip3 install numpy matplotlib
+python3 -m pip install -r requirements.txt
+# Optional: install the package in editable mode
+python3 -m pip install -e .
 ```
 
 ---
@@ -124,8 +132,11 @@ From the repository root:
 # Generate 180 synthetic thermal frames into data/
 python3 scripts/generate_data.py
 
-# Run the eight deterministic tests
+# Run the eight baseline detection tests
 python3 scripts/run_tests.py
+
+# Run the 300-frame synthetic evaluation across four configurations
+python3 scripts/run_evaluation.py
 
 # Produce the demo heatmaps (writes PNGs to results/)
 python3 scripts/demo_display.py
@@ -138,20 +149,19 @@ to have run first, because it constructs its test frames in memory.
 
 ## How to run the tests
 
+Run all six suites (66 tests total) from the repository root:
+
 ```bash
-cd scripts
-python3 run_tests.py              # baseline detection tests (8 tests)
-python3 run_config_tests.py       # DetectionConfig tests (7 tests)
-python3 run_filtering_tests.py    # median filter tests (8 tests)
-python3 run_background_tests.py   # background-aware tests (8 tests)
+python3 scripts/run_tests.py               # baseline detection (8)
+python3 scripts/run_config_tests.py        # configuration (7)
+python3 scripts/run_filtering_tests.py     # median filtering (8)
+python3 scripts/run_background_tests.py    # background-aware detection (8)
+python3 scripts/run_validation_tests.py    # input validation (15)
+python3 scripts/run_generator_tests.py     # synthetic data generation (20)
 ```
 
-Expected output:
-
-```
-Passed: 8 / 8
-exit code: 0
-```
+Each script exits with a non-zero status if any test fails. The baseline
+runner was updated to follow the same rule so it can be trusted in CI.
 
 The test suite covers empty scenes, single-person scenes, cold objects
 inside a person region, multiple people, distant subjects, and the
@@ -160,6 +170,14 @@ Each test case uses an exactly constructed frame rather than random
 data, so the results are fully deterministic.
 
 ---
+
+## Automated verification
+
+GitHub Actions installs the package and runs all six test suites on
+Python 3.9, 3.11, and 3.12. All matrix jobs passed in
+[workflow run #5](https://github.com/michellesayi69/thermoshield-software/actions/runs/47025844460).
+This verifies deterministic software behavior across those Python
+versions; it does not validate real thermal-camera performance.
 
 ## Demonstration
 
@@ -170,7 +188,8 @@ data, so the results are fully deterministic.
 
 The three demo PNGs (`demo_clear_room.png`, `demo_person.png`,
 `demo_thermal_anomaly.png`) are generated on demand by
-`demo_display.py` into `results/` and are gitignored, not committed.
+`scripts/demo_display.py` into `results/` and are gitignored, not committed. The
+displayed score is heuristic and is not a calibrated probability.
 
 ---
 
@@ -188,10 +207,10 @@ does **not** do is part of the engineering.
   is documented as motivation only. No firmware, no sensor driver, no
   display driver is in this repository.
 - **No machine learning.** The classifier is threshold-based. There
-  is no trained model, no dataset, and no accuracy figure based on
-  real data. The eight test cases establish that the *rule logic*
-  behaves as specified — they do not establish detection performance
-  on realistic thermal scenes.
+  is no trained model and no real-world dataset. The repository includes
+  synthetic frames for controlled tests and evaluation; the 66 tests
+  establish that the *rule logic* behaves as specified, not detection
+  performance on realistic thermal scenes.
 - **Low thermal resolution.** At 32 × 24, each pixel covers roughly
   1/768th of the frame. Small objects and thin structures are
   invisible at this resolution.
@@ -249,16 +268,19 @@ have since been implemented, tested, and pushed:
    macro F1 with 3 explainable errors. Full results and honest
    interpretation in `docs/testing_and_evaluation.md`.
 
-## Still planned
+## Scope status
 
-Nothing is currently planned. The documentation set is complete:
+The current software-simulation scope is implemented and documented. The
+following remain deliberately outside this repository's current scope:
+real MLX90640 recordings, a hardware/firmware port, vectorised filtering,
+and adaptive-threshold calibration. The documentation set is complete:
 - `docs/architecture.md` — module structure and data flow
 - `docs/detection_methodology.md` — the algorithm in detail
 - `docs/testing_and_evaluation.md` — test suite and evaluation results
 - `docs/limitations.md` — consolidated limitations
 
-Further work would be new scope (real MLX90640 recordings, vectorised
-median filter, adaptive threshold calibration).
+Any extension into these areas should be treated as new project scope and
+validated separately.
 
 ## Design decisions and deferred features
 
@@ -284,7 +306,7 @@ grounds:
 2. **API cost** — a moving-average classifier must carry state across
    frames. The current API (`classify_frame(frame, config) -> label`)
    is deliberately stateless: identical inputs always produce identical
-   outputs, which makes the 46-test suite reproducible without setup
+   outputs, which makes the 66-test suite reproducible without setup
    or mocking.
 3. **Mismatch to the synthetic data model** — the generator produces
    independent frames with no temporal sequence. There is no 'previous
@@ -306,6 +328,11 @@ a real signal-to-noise argument.
 │   └── demovideo.mp4
 ├── results/          (generated demo outputs — gitignored)
 ├── data/             (synthetic frames — gitignored, regenerated on demand)
+├── docs/
+│   ├── architecture.md
+│   ├── detection_methodology.md
+│   ├── testing_and_evaluation.md
+│   └── limitations.md
 ├── src/
 │   └── thermoshield/
 │       ├── __init__.py
@@ -321,9 +348,15 @@ a real signal-to-noise argument.
 │   ├── run_config_tests.py
 │   ├── run_filtering_tests.py
 │   ├── run_background_tests.py
+│   ├── run_validation_tests.py
+│   ├── run_generator_tests.py
+│   ├── run_evaluation.py
 │   └── demo_display.py
 ├── setup.py
 ├── requirements.txt
+├── .github/
+│   └── workflows/
+│       └── python-tests.yml
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -333,14 +366,16 @@ a real signal-to-noise argument.
 
 ## Personal contribution
 
-Michelle Sayi — algorithm design, synthetic data generation, detection
-logic, test suite, documentation.
+Michelle Sayi — project problem framing, thermal-detection rule design,
+synthetic scenario design, test-case design, evaluation interpretation,
+and documentation. Coding and implementation assistance was used during
+software development.
 
-The original hardware concept (ESP32-S3 + MLX90640 + OLED smart glasses)
-was developed as a group coursework exercise at China Jiliang University.
-This repository contains the software simulation as designed and
-implemented by the author and is maintained as a portfolio piece for
-MSc Computer Science applications.
+Separately, a wearable smart-glasses prototype using an ESP32-S3,
+MLX90640 thermal camera and OLED was developed and demonstrated as group
+coursework at China Jiliang University. This repository is a software-only
+portfolio adaptation; it does not contain that prototype's hardware or
+firmware.
 
 ---
 
