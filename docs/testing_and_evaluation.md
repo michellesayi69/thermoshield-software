@@ -33,7 +33,7 @@ Run all six in sequence:
 
 The package installation and all six automated test suites are run in
 GitHub Actions on Python 3.9, 3.11, and 3.12. All three matrix jobs
-passed in [workflow run #2](https://github.com/michellesayi69/thermoshield-software/actions/runs/46914478331).
+passed in [workflow run #5](https://github.com/michellesayi69/thermoshield-software/actions/runs/47025844460).
 This is software regression evidence only; it does not validate real
 MLX90640 sensor performance.
 
