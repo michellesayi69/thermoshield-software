@@ -33,21 +33,24 @@ in `src/thermoshield/detection.py`.
 
 ---
 
-## Original hardware concept (background only — not implemented)
+## Original hardware project (context only — not included here)
 
-ThermoShield began as a concept for a wearable smart-glasses system
-that would use an MLX90640 thermal camera, an ESP32-S3 microcontroller
-and a small OLED display to surface thermal anomalies to the wearer.
+ThermoShield originated in a group coursework project to develop a
+wearable smart-glasses prototype using an MLX90640 thermal camera,
+an ESP32-S3 microcontroller and a small OLED display. That physical
+coursework prototype was developed and demonstrated separately.
 
-That concept motivated the software in this repository but **has not
-been built**. There is no ESP32 firmware in this repository, no code
-that communicates with a physical MLX90640 sensor, and no OLED driver.
-The current repository is a Python simulation only.
+This GitHub repository is a **software-only portfolio adaptation** of
+the thermal-detection work. It contains a Python simulation using
+synthetic 32 × 24 frames; it does not contain the original ESP32
+firmware, a driver for a physical MLX90640 sensor, or an OLED driver.
+The hardware prototype and this repository must therefore be assessed
+as separate deliverables.
 
-The hardware concept is documented here because it explains *why* the
-software was designed the way it was — low resolution, limited compute,
-fixed thresholds tuned to indoor ambient conditions — but it must not
-be read as a claim of implemented hardware.
+The coursework context explains *why* the simulation focuses on low
+resolution, limited compute and explainable thermal-pattern rules.
+It does not mean that the Python code in this repository runs on the
+physical glasses.
 
 ---
 
