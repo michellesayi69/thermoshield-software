@@ -279,8 +279,8 @@ and adaptive-threshold calibration. The documentation set is complete:
 - `docs/testing_and_evaluation.md` — test suite and evaluation results
 - `docs/limitations.md` — consolidated limitations
 
-Further work would be new scope (real MLX90640 recordings, vectorised
-median filter, adaptive threshold calibration).
+Any extension into these areas should be treated as new project scope and
+validated separately.
 
 ## Design decisions and deferred features
 
