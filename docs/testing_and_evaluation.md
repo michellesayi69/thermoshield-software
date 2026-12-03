@@ -164,16 +164,19 @@ false positives.
 
 The median filter is implemented as a nested Python loop over the
 768-pixel grid. At 31 ms per frame it is roughly 100x the cost of
-baseline. On a 2015 MacBook Air this is acceptable for a simulation.
-On the original target hardware (ESP32-S3 at 240 MHz) it would be
-considerably slower — likely hundreds of milliseconds per frame, not
-real-time.
+baseline. On the recorded 2015 MacBook Air environment this is acceptable
+for an offline simulation.
 
-This is the biggest honest limitation of the current pipeline. A
-vectorised median filter (numpy sliding_window_view, or a running
-median algorithm) would give an order-of-magnitude speedup for
-identical output. That is a straightforward future optimisation but
-is not done in this version.
+These Python timings must not be extrapolated to the ESP32-S3. This
+repository contains no embedded C++ implementation of the detector, and
+its runtime on the target microcontroller is therefore unknown. A port
+and direct board profiling would be required before making any
+real-time or power-efficiency claim.
+
+A vectorised median filter (for example, numpy sliding-window operations,
+or a running-median algorithm in an embedded implementation) could improve
+performance, but that optimisation has not been implemented or measured
+in this version.
 
 ## Limitations of this evaluation
 
