@@ -371,10 +371,11 @@ synthetic scenario design, test-case design, evaluation interpretation,
 and documentation. Coding and implementation assistance was used during
 software development.
 
-The original wearable hardware concept (ESP32-S3 + MLX90640 + OLED
-smart glasses) was developed as a group coursework exercise at China
-Jiliang University. This repository is a software-only portfolio
-adaptation; it does not contain the physical hardware or firmware.
+Separately, a wearable smart-glasses prototype using an ESP32-S3,
+MLX90640 thermal camera and OLED was developed and demonstrated as group
+coursework at China Jiliang University. This repository is a software-only
+portfolio adaptation; it does not contain that prototype's hardware or
+firmware.
 
 ---
 
