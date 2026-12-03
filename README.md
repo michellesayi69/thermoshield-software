@@ -1,5 +1,7 @@
 # ThermoShield — Thermal Anomaly Detection Simulation
 
+[![Python CI](https://github.com/michellesayi69/thermoshield-software/actions/workflows/python-tests.yml/badge.svg?branch=main)](https://github.com/michellesayi69/thermoshield-software/actions/workflows/python-tests.yml)
+
 A software simulation of a thermal-sensing pipeline that detects unusual
 surface temperature patterns in low-resolution thermal frames. Written
 in Python, with no machine learning — the detector is a rule-based,
