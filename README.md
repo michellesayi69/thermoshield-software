@@ -177,7 +177,7 @@ data, so the results are fully deterministic.
 
 GitHub Actions installs the package and runs all six test suites on
 Python 3.9, 3.11, and 3.12. All matrix jobs passed in
-[workflow run #5](https://github.com/michellesayi69/thermoshield-software/actions/runs/47025844460).
+[main-branch workflow run](https://github.com/michellesayi69/thermoshield-software/actions/runs/47029623295).
 This verifies deterministic software behavior across those Python
 versions; it does not validate real thermal-camera performance.
 
