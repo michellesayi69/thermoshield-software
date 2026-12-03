@@ -60,8 +60,8 @@ A reproducible Python simulation of the detection pipeline:
    scenario types (clear, person, thermal anomaly), generated
    deterministically using random seed 42.
 2. **Threshold-based detection** (`src/thermoshield/detection.py`) — two
-   functions: `detect_threat(frame)` returns a class label;
-   `detect_threat_with_confidence(frame)` also returns a confidence
+   functions: `classify_frame(frame)` returns a class label;
+   `classify_frame_with_confidence(frame)` also returns a confidence
    score. Five thresholds, no machine learning.
 3. **A deterministic test suite** (`scripts/run_tests.py`) — eight
    hand-constructed test frames covering the main scenarios, with
