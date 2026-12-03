@@ -73,7 +73,10 @@ A reproducible Python simulation of the detection pipeline:
 
 ## Detection methodology
 
-The classifier assigns one of three labels to each frame:
+The classifier assigns one of three descriptive pattern labels to each frame.
+The `PERSON` label means only that a warm region meets the configured pixel
+count; it is not person recognition, identity detection, or proof that a
+person is present.
 
 | Label | Rule |
 |---|---|
@@ -262,9 +265,12 @@ have since been implemented, tested, and pushed:
    macro F1 with 3 explainable errors. Full results and honest
    interpretation in `docs/testing_and_evaluation.md`.
 
-## Still planned
+## Scope status
 
-Nothing is currently planned. The documentation set is complete:
+The current software-simulation scope is implemented and documented. The
+following remain deliberately outside this repository's current scope:
+real MLX90640 recordings, a hardware/firmware port, vectorised filtering,
+and adaptive-threshold calibration. The documentation set is complete:
 - `docs/architecture.md` — module structure and data flow
 - `docs/detection_methodology.md` — the algorithm in detail
 - `docs/testing_and_evaluation.md` — test suite and evaluation results
